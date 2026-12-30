@@ -12,6 +12,20 @@
 @media(max-width:960px){.topics{grid-template-columns:repeat(2,1fr)}.intro{padding:32px 0 32px 30px}.intro p{font-size:1rem}}
 @media(max-width:630px){header{padding:16px 0}.brand{font-size:19px}.brand svg{width:33px;height:33px}.link{font-size:.92rem}.hero{display:block;border-radius:20px}.intro{padding:25px 21px 26px}.intro p{font-size:.94rem;max-width:95%}h1{font-size:clamp(2rem,8.4vw,3.1rem);margin:10px 0 12px}.art{position:absolute;bottom:-12%;right:-11%;width:65%}.art svg{width:100%}.cta{gap:8px;font-size:.94rem;padding:13px 16px;margin-top:36px}small{font-size:.68rem}h2{font-size:1.22rem;margin:22px 0 12px}.topics{grid-template-columns:1fr;gap:10px}.tile{padding:15px 33px 15px 72px;border-radius:15px}.tile p{margin:2px 0 0;font-size:.875rem}.icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);margin:0}.go{top:50%;right:10px;transform:translateY(-50%)}h3{font-size:1rem}footer{font-size:.83rem;display:block}.art{bottom:-32px;width:178px;right:-33px}.hero{background:linear-gradient(150deg,#154d57,#072d38)}}
 @media(max-width:360px){.art{width:140px;right:-27px;bottom:-15px}.intro{padding:20px 16px}.cta{padding:12px}.link svg{display:none}.tile{padding-left:60px}.icon{width:34px;height:38px;left:12px}}
+body:has(#academy[open]){overflow:hidden}
+#academy{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:white;color:#0d343d;overflow:hidden}
+#academy[open]{display:flex;flex-direction:column}
+#academy::backdrop{background:#f4f8f7}
+#academy .topline{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) max(14px,3vw) 0;min-height:46px;flex-shrink:0;background:#f1f9f7;border-bottom:1px solid #d3e6e2;color:#006654}
+#academy button,#academy a{min-height:44px;display:inline-flex;align-items:center;color:inherit;font:650 .9rem system-ui;border:0;background:transparent;cursor:pointer;padding:0 4px}
+#academy button:hover,#academy a:hover{text-decoration:underline}
+#stage{position:relative;flex:1;min-height:0}
+#stage iframe,#waiting{border:0;position:absolute;inset:0;width:100%;height:100%;display:block}
+#waiting{background:white;display:grid;place-items:center;z-index:1;text-align:center;padding:25px}
+#waiting strong{font-size:1.25rem}
+#waiting p{max-width:375px;color:#48616b;margin:8px auto 20px}
+#academy #retry{border-radius:12px;background:#006d59;color:white;padding:0 20px}
+#academy [hidden]{display:none!important}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -53,4 +67,102 @@
 <a class="tile" href="https://script.google.com/macros/s/AKfycbw66xG03dNHUle1UrNszezqtMie1pL_iKjJT1baJrL51SBWr7rc6GKSiYJ7n6px2Xrbaw/exec?menu=video"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM10 8l6 4-6 4Z" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Video panduan</h3><p>Ikuti demonstrasi langkah demi langkah.</p><svg class="go" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 </main><footer>Masuk dengan akun yang diberikan admin. Hubungi admin jika kamu lupa password.</footer>
+<dialog id="academy" aria-label="Portal EV Academy">
+  <div class="topline"><button type="button" id="home">‹ &nbsp; Beranda</button>
+    <a id="separate" rel="noopener noreferrer" target="_blank">Buka di tab baru ↗</a>
+  </div>
+  <div id="stage">
+    <div id="waiting" role="status"><div><strong id="message">Membuka portal…</strong><p id="details">Menghubungkan ke Google Apps Script.</p>
+      <button type="button" id="retry" hidden>Coba lagi</button></div>
+    </div>
+  </div>
+</dialog>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const modal=$('academy'),stage=$('stage'),loading=$('waiting');
+const links=Array.from(document.querySelectorAll('a.link,a.cta,a.tile'));
+let current=-1,channel='',frame=null,timer;
+function fromPortal(e){
+  if(!frame || !e.source || !channel || e.data?.channel!==channel)return false;
+  if(!/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+\.)*googleusercontent\.com)$/.test(e.origin))return false;
+  // Apps Script wraps HTML-service pages in an additional iframe.
+  let source=e.source;
+  for(let i=0;i<6 && source && source!==window;i++){
+    if(source===frame.contentWindow)return true;
+    source=source.parent;
+  }
+  return false;
+}
+window.addEventListener('message',e=>{
+  if(!fromPortal(e))return;
+  if(e.data.type==='ev-academy:check'){
+    e.source.postMessage({type:'ev-academy:open',channel},e.origin);
+  }else if(e.data.type==='ev-academy:ready'){
+    clearTimeout(timer);
+    frame.inert=false;
+    loading.hidden=true;
+  }
+});
+function dispose(){
+  clearTimeout(timer);channel='';
+  if(frame)frame.remove();
+  frame=null;
+}
+function openPortal(i){
+  const dest=new URL(links[i].href);
+  current=i;
+  dispose();
+  $('separate').href=dest.href;
+  channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  dest.searchParams.set('evframe',channel);
+  loading.hidden=false;
+  $('retry').hidden=true;
+  $('message').textContent='Membuka portal…';
+  $('details').textContent='Menghubungkan ke Google Apps Script.';
+  if(!modal.open)modal.showModal();
+  frame=document.createElement('iframe');
+  frame.title='EV Academy · Portal pelatihan';
+  frame.inert=true;
+  frame.allow='fullscreen';
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src=dest.href;
+  stage.appendChild(frame);
+  timer=setTimeout(()=>{
+    $('message').textContent='Portal belum terhubung.';
+    $('details').textContent='Coba lagi atau pilih “Buka di tab baru” untuk masuk langsung melalui Google.';
+    $('retry').hidden=false;
+  },18000);
+}
+function closePortal(){
+  dispose();current=-1;
+  if(modal.open)modal.close();
+}
+function goHome(){
+  closePortal();
+  if(history.state?.evAcademy===1)history.back();
+}
+$('retry').onclick=()=>{if(current>=0)openPortal(current)};
+$('home').onclick=goHome;
+modal.oncancel=e=>{e.preventDefault();goHome()};
+if(window.top!==window || location.origin!=='https://arifagustin.github.io' ||
+ !/^\/EVCStarcharge\/(?:index\.html)?$/.test(location.pathname) ||
+ typeof modal.showModal!=='function' || !window.crypto?.getRandomValues)return;
+links.forEach((el,i)=>el.addEventListener('click',e=>{
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  history.pushState({evAcademy:1,index:i},'');
+  openPortal(i);
+}));
+function restore(){
+  const state=history.state;
+  if(state?.evAcademy===1 && Number.isInteger(state.index) && links[state.index])openPortal(state.index);
+  else closePortal();
+}
+window.addEventListener('popstate',restore);
+restore();
+})();
+</script>
 </body></html>
