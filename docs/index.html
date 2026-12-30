@@ -16,9 +16,8 @@ body:has(#academy[open]){overflow:hidden}
 #academy{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:white;color:#0d343d;overflow:hidden}
 #academy[open]{display:flex;flex-direction:column}
 #academy::backdrop{background:#f4f8f7}
-#academy .topline{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) max(14px,3vw) 0;min-height:46px;flex-shrink:0;background:#f1f9f7;border-bottom:1px solid #d3e6e2;color:#006654}
-#academy button,#academy a{min-height:44px;display:inline-flex;align-items:center;color:inherit;font:650 .9rem system-ui;border:0;background:transparent;cursor:pointer;padding:0 4px}
-#academy button:hover,#academy a:hover{text-decoration:underline}
+#academy button{min-height:44px;display:inline-flex;align-items:center;color:inherit;font:650 .9rem system-ui;border:0;background:transparent;cursor:pointer;padding:0 4px}
+#academy button:hover{text-decoration:underline}
 #stage{position:relative;flex:1;min-height:0}
 #stage iframe,#waiting{border:0;position:absolute;inset:0;width:100%;height:100%;display:block}
 #waiting{background:white;display:grid;place-items:center;z-index:1;text-align:center;padding:25px}
@@ -68,9 +67,6 @@ body:has(#academy[open]){overflow:hidden}
 </nav>
 </main><footer>Masuk dengan akun yang diberikan admin. Hubungi admin jika kamu lupa password.</footer>
 <dialog id="academy" aria-label="Portal EV Academy">
-  <div class="topline"><button type="button" id="home">‹ &nbsp; Beranda</button>
-    <a id="separate" rel="noopener noreferrer" target="_blank">Buka di tab baru ↗</a>
-  </div>
   <div id="stage">
     <div id="waiting" role="status"><div><strong id="message">Membuka portal…</strong><p id="details">Menghubungkan ke Google Apps Script.</p>
       <button type="button" id="retry" hidden>Coba lagi</button></div>
@@ -114,7 +110,6 @@ function openPortal(i){
   const dest=new URL(links[i].href);
   current=i;
   dispose();
-  $('separate').href=dest.href;
   channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   dest.searchParams.set('evframe',channel);
   loading.hidden=false;
@@ -132,7 +127,7 @@ function openPortal(i){
   stage.appendChild(frame);
   timer=setTimeout(()=>{
     $('message').textContent='Portal belum terhubung.';
-    $('details').textContent='Coba lagi atau pilih “Buka di tab baru” untuk masuk langsung melalui Google.';
+    $('details').textContent='Periksa koneksi lalu coba lagi. Gunakan tombol kembali di browser untuk memilih menu lain.';
     $('retry').hidden=false;
   },18000);
 }
@@ -145,7 +140,6 @@ function goHome(){
   if(history.state?.evAcademy===1)history.back();
 }
 $('retry').onclick=()=>{if(current>=0)openPortal(current)};
-$('home').onclick=goHome;
 modal.oncancel=e=>{e.preventDefault();goHome()};
 if(window.top!==window || location.origin!=='https://arifagustin.github.io' ||
  !/^\/EVCStarcharge\/(?:index\.html)?$/.test(location.pathname) ||
