@@ -13,17 +13,31 @@
 @media(max-width:630px){header{padding:16px 0}.brand{font-size:19px}.brand svg{width:33px;height:33px}.link{font-size:.92rem}.hero{display:block;border-radius:20px}.intro{padding:25px 21px 26px}.intro p{font-size:.94rem;max-width:95%}h1{font-size:clamp(2rem,8.4vw,3.1rem);margin:10px 0 12px}.art{position:absolute;bottom:-12%;right:-11%;width:65%}.art svg{width:100%}.cta{gap:8px;font-size:.94rem;padding:13px 16px;margin-top:36px}small{font-size:.68rem}h2{font-size:1.22rem;margin:22px 0 12px}.topics{grid-template-columns:1fr;gap:10px}.tile{padding:15px 33px 15px 72px;border-radius:15px}.tile p{margin:2px 0 0;font-size:.875rem}.icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);margin:0}.go{top:50%;right:10px;transform:translateY(-50%)}h3{font-size:1rem}footer{font-size:.83rem;display:block}.art{bottom:-32px;width:178px;right:-33px}.hero{background:linear-gradient(150deg,#154d57,#072d38)}}
 @media(max-width:360px){.art{width:140px;right:-27px;bottom:-15px}.intro{padding:20px 16px}.cta{padding:12px}.link svg{display:none}.tile{padding-left:60px}.icon{width:34px;height:38px;left:12px}}
 body:has(#academy[open]){overflow:hidden}
-#academy{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:white;color:#0d343d;overflow:hidden}
+#academy{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#062733;color:#0d343d;overflow:hidden}
 #academy[open]{display:flex;flex-direction:column}
-#academy::backdrop{background:#f4f8f7}
+#academy::backdrop{background:#062733}
 #academy button{min-height:44px;display:inline-flex;align-items:center;color:inherit;font:650 .9rem system-ui;border:0;background:transparent;cursor:pointer;padding:0 4px}
 #academy button:hover{text-decoration:underline}
 #stage{position:relative;flex:1;min-height:0}
 #stage iframe,#waiting{border:0;position:absolute;inset:0;width:100%;height:100%;display:block}
-#waiting{background:white;display:grid;place-items:center;z-index:1;text-align:center;padding:25px}
-#waiting strong{font-size:1.25rem}
-#waiting p{max-width:375px;color:#48616b;margin:8px auto 20px}
-#academy #retry{border-radius:12px;background:#006d59;color:white;padding:0 20px}
+#waiting.charge-screen{display:grid;z-index:1}
+.charge-screen{box-sizing:border-box;isolation:isolate;display:grid;place-items:center;text-align:center;overflow:auto;color:#f2fffd;padding:24px 18px;background:radial-gradient(ellipse at 50% 43%,#115059 0%,#0a343e 39%,#062733 79%);font:500 16px/1.5 system-ui,sans-serif}
+.charge-screen[hidden],.charge-screen [hidden]{display:none!important}
+.charge-screen .charge-wrap{width:min(420px,100%);margin:auto}
+.charge-screen .coil{display:block;margin:0 auto 18px;width:clamp(104px,min(26vw,24vh),144px);height:auto;overflow:visible;filter:drop-shadow(0 0 22px #5df8d42b)}
+.coil .flow{transform-origin:80px 80px;animation:ev-turn 1.65s linear infinite}
+.coil .arc{transform-origin:80px 80px;animation:ev-turn 2.6s linear infinite reverse}
+.coil .bolt{filter:drop-shadow(0 0 7px #64fdcda8);animation:ev-pulse 1.65s ease-in-out infinite}
+.charge-screen .charge-name{font-weight:750;font-size:clamp(1.45rem,4.8vw,1.9rem);color:#f3fffc;letter-spacing:-.045em}
+.charge-screen .charge-name span{color:#77f5ce}
+.charge-screen p{font-size:.96rem;color:#d1ebe8;margin:18px auto 12px;max-width:355px}
+.charge-screen p:empty{display:none}
+.charge-screen button,#academy .charge-screen button{border:0;border-radius:12px;margin:8px 4px;min-height:46px;padding:10px 18px;background:#72f6c9;color:#092e36;font-weight:680}
+.charge-screen #resumeExit{background:#ffffff15;color:white;border:1px solid #ffffff40}
+.charge-screen:has(button:not([hidden])) .coil *{animation:none}
+@keyframes ev-turn{to{transform:rotate(360deg)}}
+@keyframes ev-pulse{0%,100%{opacity:.73}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.charge-screen .coil *{animation:none!important}}
 #academy [hidden]{display:none!important}
 </style></head>
 <body>
@@ -68,7 +82,21 @@ body:has(#academy[open]){overflow:hidden}
 </main><footer>Masuk dengan akun yang diberikan admin. Hubungi admin jika kamu lupa password.</footer>
 <dialog id="academy" aria-label="Portal EV Academy">
   <div id="stage">
-    <div id="waiting" role="status"><div><strong id="message">Membuka portal…</strong><p id="details">Menghubungkan ke Google Apps Script.</p>
+    <div id="waiting" class="charge-screen" role="status" aria-label="Memuat EV Academy"><div class="charge-wrap">
+<svg class="coil" aria-hidden="true" viewBox="0 0 160 160" fill="none">
+ <circle cx="80" cy="80" r="75" stroke="#74f4d4" opacity=".25" stroke-width="1" stroke-dasharray="1.8 6.054"/>
+ <circle cx="80" cy="80" r="62" stroke="#215860" stroke-width="5"/>
+ <g class="flow" transform="rotate(0 80 80)" stroke-linecap="round" stroke-width="5">
+  <circle cx="80" cy="80" r="62" stroke="#71ffce" stroke-dasharray="112 278"/>
+  <circle cx="80" cy="80" r="62" stroke="#64dfca" stroke-dasharray="66 324" stroke-dashoffset="-126" opacity=".58"/>
+  <circle cx="80" cy="80" r="62" stroke="#74e4db" stroke-dasharray="32 358" stroke-dashoffset="-206" opacity=".26"/>
+  <circle cx="142" cy="80" r="3.3" fill="#e1fff7"/>
+ </g>
+ <circle class="arc" cx="80" cy="80" r="51" fill="#092e38" stroke="#68e6cc" stroke-width="1.4" stroke-dasharray="43 117.22" stroke-opacity=".6"/>
+ <path class="bolt" d="M88 45 56 86h21l-6 29 33-42H83z" fill="#78ffd0" stroke="#78ffd0" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+<div class="charge-name"><span>EV</span> Academy</div>
+<p id="details"></p>
       <button type="button" id="retry" hidden>Coba lagi</button></div>
     </div>
   </div>
@@ -114,8 +142,7 @@ function openPortal(i){
   dest.searchParams.set('evframe',channel);
   loading.hidden=false;
   $('retry').hidden=true;
-  $('message').textContent='Membuka portal…';
-  $('details').textContent='Menghubungkan ke Google Apps Script.';
+  $('details').textContent='';
   if(!modal.open)modal.showModal();
   frame=document.createElement('iframe');
   frame.title='EV Academy · Portal pelatihan';
@@ -126,8 +153,7 @@ function openPortal(i){
   frame.src=dest.href;
   stage.appendChild(frame);
   timer=setTimeout(()=>{
-    $('message').textContent='Portal belum terhubung.';
-    $('details').textContent='Periksa koneksi lalu coba lagi. Gunakan tombol kembali di browser untuk memilih menu lain.';
+    $('details').textContent='Koneksi terhambat. Periksa jaringan lalu coba lagi.';
     $('retry').hidden=false;
   },18000);
 }
